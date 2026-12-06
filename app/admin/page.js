@@ -308,7 +308,7 @@ export default function AdminDashboard() {
 
     if (loading) {
         return(
-            <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white/80 backdrop-blur-sm">
+            <div className="p-10 flex flex-col items-center justify-center gap-4 bg-white/80 backdrop-blur-sm">
                 <div className="h-12 w-12 animate-spin rounded-full border-6 border-gray-200 border-t-gray-600"
                 role="status"
                 aria-label="Loading"></div>

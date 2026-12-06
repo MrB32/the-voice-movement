@@ -95,7 +95,7 @@ const handleSubmitComment = async () => {
   "Account";
 
   if (loading) return (
-              <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white/80 backdrop-blur-sm">
+              <div className="p-10 flex flex-col items-center justify-center gap-4 bg-white/80 backdrop-blur-sm">
                 <div className="h-12 w-12 animate-spin rounded-full border-6 border-gray-200 border-t-gray-600"
                 role="status"
                 aria-label="Loading"></div>
@@ -205,10 +205,10 @@ const handleSubmitComment = async () => {
             ))}
           </div>
         )}
-        <div className="bg-yellow-700/35 sm:p-2 p-4 rounded-xl shadow-sm border relative border-gray-100 mb-8">
+        <div className="bg-yellow-700/35 sm:p-2 p-4 sm:w-md w-full items-center justify-center text-center rounded-xl shadow-sm border relative border-gray-100 mb-8">
           <label className="text-sm block font-semibold text-gray-700 mb-2">
             <ChatBubbleLeftRightIcon className="w-5 h-5 animate-pulse inline-block mr-1"></ChatBubbleLeftRightIcon>
-          Comment:
+          Comment
           </label>
             <input
               value={comment}
@@ -221,7 +221,7 @@ const handleSubmitComment = async () => {
           onClick={handleSubmitComment}
           disabled={!comment.trim()}
           className="p-2.5 sm:top-12.5 w-12 min-w-0 top-13.5 bg-blue-400  disabled:bg-red-400/30 sm:right-2 right-4 absolute -translate-y-1/2 inline-flex items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm rounded-lg transition shadow-sm mt-2">
-            <PaperAirplaneIcon className='sm:w-5 sm:h-5 w-4 h-4'></PaperAirplaneIcon>
+            <PaperAirplaneIcon className='sm:w-5 sm:h-5.5 w-4 h-4'></PaperAirplaneIcon>
           </button>
         </div>
 
