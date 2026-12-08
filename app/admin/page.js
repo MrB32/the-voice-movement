@@ -608,7 +608,7 @@ export default function AdminDashboard() {
                         message="You Do Not Have Administrator Permissions."
                         onOk={() => {
                             setAlertMessage(false);
-                            router.push('/admin-login');
+                            router.push('/');
                         }}
                     />
                 )}

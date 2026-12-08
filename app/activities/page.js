@@ -160,7 +160,7 @@ export default function ActivitiesPage() {
                     ) : (
                         <>
                             <section className='space-y-3'>
-                                <h2 className='text-base sm:text-lg font-extrabold text-blue-950 bg-white/80 backdrop-blur-xs inline-block px-3 py-1.5 rounded-xl shadow-xs'>
+                                <h2 className='text-base sm:text-lg font-extrabold items-center text-center text-blue-950 bg-white/80 backdrop-blur-xs inline-block px-3 py-1.5 rounded-xl shadow-xs'>
                                     Upcoming Activities ({upcomingActivities.length})
                                 </h2>
 

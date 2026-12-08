@@ -205,7 +205,7 @@ const handleSubmitComment = async () => {
             ))}
           </div>
         )}
-        <div className="bg-yellow-700/35 sm:p-2 p-4 sm:w-md w-full items-center justify-center text-center rounded-xl shadow-sm border relative border-gray-100 mb-8">
+        <div className="bg-yellow-700/35 sm:p-2 p-1 w-full items-center justify-center text-center rounded-xl shadow-sm border relative border-gray-100 mb-8">
           <label className="text-sm block font-semibold text-gray-700 mb-2">
             <ChatBubbleLeftRightIcon className="w-5 h-5 animate-pulse inline-block mr-1"></ChatBubbleLeftRightIcon>
           Comment
