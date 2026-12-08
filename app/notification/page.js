@@ -317,7 +317,23 @@ export default function ActivityFeed() {
 
                                 {expandedId === item.id && (
                                     <div className='mt-3 pt-3 border-t border-slate-200/70 wrap-break-word text-xs sm:text-sm text-black whitespace-pre-line'>
-                                        {item.message || 'No additional details available.'}
+                                        <p>{item.message || 'No additional details available.'}</p>
+                                    
+
+                                    {item.link && (
+                                        <a
+                                        href={
+                                            item.link.startsWith('http')
+                                                ? item.link
+                                                : `/${item.link.replace(/^\/+/, '')}`
+                                        }
+                                        target={item.link.startsWith('http') ? '_blank' : undefined}
+                                        rel={item.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                                        className='inline-block font-medium text-sky-600 underline hover:text-sky-800'
+                                        >
+                                            Open Attached Link
+                                        </a>
+                                    )}
                                     </div>
                                 )}
                             </div>
