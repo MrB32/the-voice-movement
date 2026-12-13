@@ -126,7 +126,7 @@ export default function Navbar({ unreadCount = 0 }) {
                                 <span>{item.name}</span>
                                 {showBadge && (
                                     <span className="ml-0.5 inline-flex min-w-4.5 h-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-extrabold text-white">
-                                        {liveUnreadCount > 99 ? '99+' : liveUnreadCount}
+                                        {liveUnreadCount > 15 ? '15+' : liveUnreadCount}
                                     </span>
                                 )}
                             </Link>
@@ -175,7 +175,7 @@ export default function Navbar({ unreadCount = 0 }) {
                                 <span>{item.name}</span>
                                 {showBadge && (
                                     <span className="ml-0.5 inline-flex min-w-4.5 h-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-extrabold text-white">
-                                        {liveUnreadCount > 99 ? '99+' : liveUnreadCount}
+                                        {liveUnreadCount > 15 ? '15+' : liveUnreadCount}
                                     </span>
                                 )}
                             </Link>
