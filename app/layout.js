@@ -16,7 +16,9 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className="bg-gray-400 min-h-screen overflow-x-hidden text-gray-800 font-sans">
           <Navbar></Navbar>
-        <main className="max-w-6xl w-full mx-auto px-3 py-4 sm:px-4 sm:py-8 min-w-0">{children}</main>
+        <main className="max-w-6xl w-full mx-auto px-3 py-4 sm:px-4 sm:py-8 min-w-0">{children}
+          
+        </main>
         <footer className="bg-gray-900 text-gray-400 px-3 sm:px-4 sm:py-6 py-5 w-full min-w-0 sm:mt-12 mt-8 text-center text-xs sm:text-sm">
         Copyright &copy; THE VOICE MOVEMENT {new Date().getFullYear()}. All rights reserved.
         </footer>

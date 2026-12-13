@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useRouter } from 'next/navigation';
 import { DocumentCheckIcon, CalendarDateRangeIcon, DocumentTextIcon, TagIcon, ChatBubbleLeftRightIcon, PaperAirplaneIcon, ArrowDownTrayIcon, MagnifyingGlassIcon, FunnelIcon, UserIcon, CheckBadgeIcon } from '@heroicons/react/24/solid';
+import { DocumentIcon } from '@heroicons/react/24/outline';
 import YesOrNo from './componets/YesOrNo';
 import SuccessAlert from './componets/SuccesAlert';
 import ErrorAlert from './componets/errorAlert';
@@ -107,9 +108,9 @@ const handleSubmitComment = async () => {
 
   return (
     <RotatingBackground>
-      <header className='sticky z-40 top-0'>
-        <div className="flex justify-between overflow-hidden drop-shadow-2xl min-w-0 flex-1 shadow-sm mt-2 gap-2 sm:gap-4 items-center mb-4 bg-blue-400/15 sm:p-4 p-2 rounded-xl">
-          <p className="text-sm flex flex-1 items-center min-w-0 font-semibold text-red-900" >
+      <header className='sticky z-0 top-14.5 w-full left-0 right-0 mx-auto px-1 sm:px-3 rounded-lg bg-white/80 lg:px-8'>
+        <div className="flex justify-between overflow-hidden drop-shadow-2xl min-w-0 flex-1 shadow-sm gap-1 sm:gap-4 items-center mb-2 bg-white/10 sm:p-4 p-2 rounded-xl">
+          <p className="text-sm flex flex-1 items-center min-w-0 font-semibold text-black" >
             <UserIcon className="w-4 h4 shrink-0 sm:w-6 sm:h-6 inline-block mr-2"></UserIcon><span className="border border-orange-100 p-2 rounded-md truncate drop-shadow-2xl shadow-sm font-normal"><strong>{displayName}</strong></span><CheckBadgeIcon className="sm:w-5 sm:h-5 w-4 h-4 shrink-0 inline-block ml-1 text-blue-900"></CheckBadgeIcon>
           </p>
           <button
@@ -119,6 +120,7 @@ const handleSubmitComment = async () => {
           </button>
         </div>
       </header>
+      
       <div className="rounded-2xl bg-transparent p-3 sm:p-6 mx-auto flex w-full min-w-0 max-w-full flex-col space-y-4 sm:space-y-6">
         <div className="bg-gray-200/70 sm:p-4 p-2 rounded-xl shadow-sm border border-gray-100 mb-2 grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
@@ -158,7 +160,7 @@ const handleSubmitComment = async () => {
             No Papers Found.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-3 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-3 mb-6">
             {papers
             .filter((paper) => {
               const matchesSearch =
@@ -172,24 +174,24 @@ const handleSubmitComment = async () => {
               <div
               key={paper.id}
               className="bg-green-50/50 rounded-md p-4 sm:p-3 sm:text-sm text-xs shadow-sm hover:shadow-md transition flex-col justify-between">
-                <DocumentCheckIcon className="w-8 flex h-8 text-blue-900 mb-2"></DocumentCheckIcon>
+                <DocumentCheckIcon className="sm:w-8 sm:h-8 w-4 h-4 text-blue-900 mb-2"></DocumentCheckIcon>
                 <div>
-                  <span className="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full mb-3">
-                    <CalendarDateRangeIcon className="w-4 h-4 inline-block mr-1 mb-1"></CalendarDateRangeIcon>
+                  <span className="inline-block bg-blue-100 text-blue-800 sm:text-xs text-[8px] font-bold sm:px-2.5 px-1 py-1 rounded-full mb-3">
+                    <CalendarDateRangeIcon className="sm:w-4 sm:h-4 w-2 h-2 inline-block sm:mr-1 mr-0.5 sm:mb-1 mb-0.5"></CalendarDateRangeIcon>
                     {paper.year}
                   </span>
-                  <h3 className="font-bold text-lg text-gray-900 mb-1">{paper.title}</h3>
-                  <p className="text-sm text-gray-600 mb-1">
-                    <span className="font-semibold">
-                      <DocumentTextIcon className="w-4 h-4 sm:text-lg text-base font-bold wrap-break-word inline-block mr-1 mb-1"></DocumentTextIcon>
+                  <h3 className="font-bold sm:text-lg text-xs text-gray-900 mb-1">{paper.title}</h3>
+                  <p className="text-sm text-gray-600 mb-1 flex">
+                    <span className="font-semibold text-[8px] sm:text-sm flex items-center">
+                      <DocumentTextIcon className="sm:w-4 sm:h-4 w-2 h-2 sm:text-lg text-base font-bold wrap-break-word inline-block mr-0.5 sm:mr-1 mb-1 mt-1"></DocumentTextIcon>
                       Name:
-                    </span> {paper.subject}
+                    </span> <span className="text-[8px] sm:text-sm ml-1 mt-0.5">{paper.subject}</span>
                   </p>
-                  <p className="text-sm text-gray-600 mb-4">
-                    <span className="font-semibold">
-                      <TagIcon className="w-4 h-4 inline-block mr-1 mb-0.5"></TagIcon>
+                  <p className="text-sm flex text-gray-600 mb-4">
+                    <span className="font-semibold text-[8px] sm:text-sm flex items-center">
+                      <TagIcon className="sm:w-4 sm:h-4 w-2 h-2 inline-block mr-0.5 sm:mr-1 mb-0.5"></TagIcon>
                       Type:
-                    </span> {paper.category}
+                    </span> <span className="ml-1 text-[8px] sm:text-sm">{paper.category}</span>
                   </p>
                 </div>
 
@@ -197,8 +199,8 @@ const handleSubmitComment = async () => {
               href={paper.file_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold text-center py-2 rounded-md transition sm:text-sm text-xs flex items-center justify-center gap-2">
-                <ArrowDownTrayIcon className="w-5 h-5"></ArrowDownTrayIcon>
+              className="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold text-center py-2 rounded-md transition sm:text-sm text-[8px] flex items-center justify-center gap-2">
+                <ArrowDownTrayIcon className="sm:w-5 sm:h-5 w-3 h-3"></ArrowDownTrayIcon>
                 Download / View PDF
               </a>
               </div>
@@ -214,14 +216,14 @@ const handleSubmitComment = async () => {
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Request anything, or share a review about us."
-              className="w-full pr-14 p-2 border-2 min-w-0 border-gray-300 resize-none rounded-lg text-xs sm:text-sm text-gray-900 bg-white/50 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full pr-11 p-2 border-2 min-w-0 border-gray-300 resize-none rounded-full text-xs sm:text-sm text-gray-900 bg-white/50 focus:ring-2 focus:ring-blue-500 outline-none"
             ></input>
           <button
           type="button"
           onClick={handleSubmitComment}
           disabled={!comment.trim()}
-          className="p-2.5 sm:top-12.5 w-12 min-w-0 top-13.5 bg-blue-400  disabled:bg-red-400/30 sm:right-2 right-4 absolute -translate-y-1/2 inline-flex items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm rounded-lg transition shadow-sm mt-2">
-            <PaperAirplaneIcon className='sm:w-5 sm:h-5.5 w-4 h-4'></PaperAirplaneIcon>
+          className="sm:top-[49.5px] min-w-0 top-10.5 rounded-full p-1 bg-blue-400  disabled:bg-gray-400/30 sm:right-2.5 right-1.5 absolute -translate-y-1/2 inline-flex items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm mt-2">
+            <PaperAirplaneIcon className='sm:w-7 sm:h-7.5 w-6 h-6'></PaperAirplaneIcon>
           </button>
         </div>
 

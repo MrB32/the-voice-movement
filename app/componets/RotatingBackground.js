@@ -1,40 +1,42 @@
-'use client';
-import { useState, useEffect } from "react";
-
-const BACKGROUND_IMAGES = [
-    '/bg-1.jpg',
-    '/bg-2.jpg',
-    '/bg-3.jpg',
-    '/bg-4.jpg',
-    '/bg-5.jpg',
-];
-
+  'use client';
+  import { useState, useEffect } from "react";
+  import { supabase } from "@/lib/supabaseClient";
+  
 export default function RotatingBackground({ children }) {
+    const [bgList, setBgList] = useState(["/default-bg,jpg"]);
     const [currentIndex, setCurrentIndex] = useState(0);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % BACKGROUND_IMAGES.length);
-        }, 9000);
+        async function loadActiveBackgrounds() {
+        const { data } = await supabase
+            .from('site_backgrounds')
+            .select('image_url')
+            .eq('is_active', true)
+            .order("created_at", { ascending: false });
 
-        return () => clearInterval(interval);
+        if (data && data.length > 0) {
+            setBgList(data.map((row) => row.image_url));
+        }
+        }
+
+        loadActiveBackgrounds();
     }, []);
 
-    return (
-        <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-            <div className="fixed inset-0 -z-10 overflow-hidden">
-                {BACKGROUND_IMAGES.map((src, index) => (
-                    <div
-                    key={src}
-                    className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out ${
-                        index === currentIndex ? 'opacity-100' : 'opacity-0'
-                    }`}
-                    style={{ backgroundImage: `url('${src}')` }}>
-                    </div>
-                ))}
+    useEffect(() => {
+        if (bgList.length <= 1) return;
+        const timer = setInterval(() => {
+        setCurrentIndex((prev) => (prev + 1) % bgList.length);
+        }, 9000);
+        return () => clearInterval(timer);
+    }, [bgList]);
 
-                <div className="absolute inset-0 bg-white/40 backdrop-blur-[3px]"></div>
+    return (
+        <div className="relative min-h-screen w-full overflowx-hidden">
+            <div className="pointer-events-none fixed inset-0 -z-10 h-screen w-screen bg-cover bg-center bg-no-repeat transition-all duration-1000"
+                style={{ backgroundImage: `url(${bgList[currentIndex]})` }}>
             </div>
+            
+            <div className="pointer-events-none fixed inset-0 -z-10 bg-black/25 backdrop-blur-[2px]"></div>
 
             <div className="relative z-10 min-h-screen w-full">
                 {children}

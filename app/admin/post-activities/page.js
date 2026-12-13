@@ -105,9 +105,9 @@ export default function AdminActivitiesManager() {
 
     return (
         <RotatingBackground>
-            <section className='w-full min-w-0 rounded-2xl bg-white/80 p-4 sm:p-6 shadow-md border border-gray-200 space-y-6'>
-                <div className='border-b border-gray-200 pb-3'>
-                    <h2 className='text-lg sm:text-xl font-extrabold text-blue-950 flex text-center gap-2'>
+            <section className='w-full min-w-0 rounded-2xl bg-white/90 p-4 sm:p-6 shadow-md border border-gray-200 space-y-6'>
+                <div className='border-b border-gray-200 pb-3 sm:pb-4 justify-center items-center flex flex-col gap-1 sm:gap-2'>
+                    <h2 className='text-lg sm:text-xl font-extrabold text-blue-950 flex items-center justify-center text-center gap-2'>
                         <CalendarDaysIcon className='sm:h-6 sm:w-6 w-5 h-5 text-blue-700 shrink-0'></CalendarDaysIcon>
                         <span>Manage Activities & Events</span>
                     </h2>

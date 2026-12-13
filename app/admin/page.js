@@ -41,12 +41,118 @@ export default function AdminDashboard() {
     const [loadingPaper, setLoadingPapers] = useState(false);
     const [failureAlert, setFailureAlert] = useState(false);
     const [showBrodacastMenu, setShowBroadCastMenu] = useState(false);
-     const [showUploadMenu, setShowUploadMenu] = useState(false);   
+    const [showUploadMenu, setShowUploadMenu] = useState(false);   
     const [broadcastTitle, setBradcastTitle] = useState('');
     const [broadcastMessage, setBroadcastMessage] = useState('');
     const [broadcastLink, setBroadcastLink] = useState('notification');
     const [sendingBroadcast, setSendingBroadcast] = useState(false);
     const [broadCastSent, setBroadcastSent] = useState(false);
+    const [backgrounds, setBackgrounds] = useState([]);
+    const [uploadingBg, setUploadingBg] = useState(false);
+
+    const router = useRouter();
+
+    async function fetchBackgrounds() {
+        const { data, error } = await supabase
+            .from('site_backgrounds')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (!error && data) {
+            setBackgrounds(data);
+        }
+    }
+
+    async function handleMultipleBackgroundUpload(e) {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        setUploadingBg(true);
+        setErrorMsg('');
+
+        try {
+            for (const file of files) {
+                if (file.size > 2 * 1024 * 1024) {
+                    setErrorMsg(`Skipped "${file.name}" because it exceeds 2MB.`);
+                    continue;
+                }
+            
+
+
+            const ext = file.name.split('.').pop();
+            const storagePath = `bg-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+
+            const { error: uploadError } = await supabase.storage
+                .from('backgrounds')
+                .upload(storagePath, file);
+
+            if (uploadError) throw uploadError;
+
+            const { data: {publicUrl} } = supabase.storage
+                .from('backgrounds')
+                .getPublicUrl(storagePath);
+
+            const { error: insertError } = await supabase
+                .from('site_backgrounds')
+                .insert({
+                    image_url: publicUrl,
+                    storage_path: storagePath,
+                    is_active: true,
+                });
+
+            if (insertError) throw insertError;
+        }
+
+        await fetchBackgrounds();
+    }   catch (err) {
+        console.error(err);
+        setErrorMsg(err.message || 'Failed to upload backgrounds.');
+    } finally {
+        setUploadingBg(false);
+        e.target.value = "";
+    }
+}
+    
+
+    async function handleToggleBackground(id, currentState) {
+        const { error } = await supabase
+            .from('site_backgrounds')
+            .update({ is_active: !currentState })
+            .eq('id', id);
+
+        if (error) {
+            setErrorMsg(error.message || 'Failed to toggle background.');
+            return;
+        } 
+
+        setBackgrounds((prev) =>
+            prev.map((bg) => (bg.id === id ? { ...bg, is_active: !currentState } : bg))
+        );
+    }
+
+    async function handleDeleteBackground(bg) {
+        if (!confirm('Are you sure you want to delete this background? This action cannot be undone.')) return;
+
+        const { error: storageError } = await supabase.storage
+            .from('backgrounds')
+            .remove([bg.storage_path]);
+
+            if (storageError) {
+                setErrorMsg('Failed to remove image file: ' + storageError.message);
+                return;
+            }
+
+            const { error: dbError } = await supabase
+                .from('site_backgrounds')
+                .delete()
+                .eq("id", bg.id);
+
+            if (dbError) {
+                setErrorMsg('Failed to delete record: ' + dbError.message);
+                return;
+            }
+
+            setBackgrounds((prev) => prev.filter((item) => item.id !== bg.id));
 
     const fetchComments = async () => {
         setLoadingComments(true);
@@ -67,7 +173,7 @@ export default function AdminDashboard() {
         }
     }, [activeTab]);
 
-    const router = useRouter();
+}
 
     useEffect(() => {
         const checkAdminSession = async () => {
@@ -132,6 +238,19 @@ export default function AdminDashboard() {
             fetchPapers();
         }
     }, [activeTab]);
+
+    useEffect(() => {
+        const fetchBackgrounds = async () => {
+            setLoadingComments(true);
+            const { data } = await supabase
+            .from('site_backgrounds')
+            .select('*')
+            .order('created_at', { ascending: false});
+            if (data) setBackgrounds(data);
+        };
+
+        fetchBackgrounds();
+    }, []);
 
 
     useEffect(() => {
@@ -276,7 +395,7 @@ export default function AdminDashboard() {
         e.preventDefault();
 
         if (!broadcastTitle.trim() || !broadcastMessage.trim()) {
-            setBMsg('Please enter both a title and a message for the broadcast.');
+            setBMsg('Please enter both a title and a message for the notification.');
             return;
         }
 
@@ -288,7 +407,7 @@ export default function AdminDashboard() {
             title: broadcastTitle.trim(),
             message: broadcastMessage.trim(),
             type: 'broadcast',
-            link: broadcastLink.trim() || '/notification',
+            link: broadcastLink.trim() || '',
         });
 
         setSendingBroadcast(false);
@@ -301,7 +420,7 @@ export default function AdminDashboard() {
 
         setBradcastTitle('');
         setBroadcastMessage('');
-        setBroadcastLink('/notification');
+        setBroadcastLink('');
         setShowBroadCastMenu(false);
         setBroadcastSent(true);
     };
@@ -573,7 +692,7 @@ export default function AdminDashboard() {
                         }}
                         onNo={() => setCommentToDelete(null)}
                     />
-                )};
+                )}
                 {signOutConfirm && (
                     <YesOrNo
                         title="You're about to sign out."
@@ -731,13 +850,8 @@ export default function AdminDashboard() {
                                 </div>
 
                                 <div className='flex items-center justify-end gap-2.5 pt-2'>
-                                    <button type='button' onClick={() => setShowBroadCastMenu(false)} 
-                                    className='w-full px-4 py-2 rounded-xl hover:bg-slate-100 dark:bg-slate-300 sm:text-sm text-xs text-slate-600 dark:text-white focus:outline-none  cursor-pointer'>
-                                        Cancel
-                                    </button>
-
                                     <button type='submit' disabled={sendingBroadcast}
-                                    className='w-full px-4 py-2 rounded-xl hover:bg-slate-100 dark:bg-slate-300 sm:text-sm text-xs text-slate-600 dark:text-white focus:outline-none  cursor-pointer'>
+                                    className='w-full px-4 py-2 rounded-xl hover:bg-slate-500 hover:text-white dark:bg-slate-300 sm:text-sm text-xs text-slate-600 dark:text-white focus:outline-none  cursor-pointer'>
                                         {sendingBroadcast ? 'Sending...' : 'Send'}
                                     </button>
                                 </div>
@@ -745,6 +859,58 @@ export default function AdminDashboard() {
                         </div>
                     </div>
                 )}
+
+                <section className='rounded-xl border border-gray-200 bg-white/50 p-2 shadow-xs sm:p-6'>
+                    <div className='flex flex-wrap items-center justify-between gap-1 sm:gap-2'>
+                        <div>
+                            <h2 className='text-lg font-bold text-gray-900 text-center justify-center items-center'>Website Background Gallery</h2>
+                            <p className='text-sm text-gray-500 text-center justify-center items-center'>Upload 1920 x 1080 px (16:9 aspect ratio) WebP/JPG images. Active images rotate in the background.</p>
+                        </div>
+
+                        <label className='inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800'>
+                            {uploadingBg ? 'Uploading...' : '+ Upload Image'}
+                            <input type='file' accept='image/webp,image/jpeg,image/jpg' className='hidden items-center justify-center ' onChange={handleMultipleBackgroundUpload} disabled={uploadingBg}
+                             />
+                        </label>
+                    </div>
+
+                    {backgrounds.length === 0 ? (
+                        <p className='mt-4 text-sm text-gray-500 text-center'>No background images uploaded yet.</p>
+                    ) : (
+                        <div className='mt-4 grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-3'>
+                            {backgrounds.map((bg) => (
+                                    <div key={bg.id} className='overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2'>
+                                        <div className='relative aspect-video w-full bg-gray-200'>
+                                            <img src={bg.image_url} alt="Website Background" className={`h-full w-full transition-opacity object-cover ${
+                                                bg.is_active ? "opacity-100" : "opacity-45"
+                                            }`}>
+                                            </img>
+                                        
+                                        <span className={`absolute top-1 left-0.5 sm:top-2 sm:left-2 rounded-full px-1.5 sm:px-2.5 py-0.5 text-[8px] sm: text-xs text-center items-center justify-center font-bold ${
+                                            bg.is_active
+                                                ? "bg-emerald-500 text-white"
+                                                : "bg-gray-500 text-white"
+                                        }`}>
+                                            {bg.is_active ? "Active" : "Hidden"}
+                                        </span>
+                                    </div>
+
+                                    <div className='flex items-center justify-between gap-2 p-2 sm:p-3'>
+                                        <button type='button' onClick={() => handleToggleBackground(bg.id, bg.is_active)} className={`text-[8px] sm:text-xs font-bold text-white bg-green-500 p-1 sm:p-1.5 rounded-md px-1.5 ${
+                                            bg.is_active ? "bg-purple-600 hover:bg-red-800" : "bg-green-400 hover:bg-green-600"
+                                        }`}>
+                                            {bg.is_active ? "Disable" : "Enable"}
+                                        </button>
+
+                                        <button type='button' onClick={() => handleDeleteBackground(bg)} className='rounded-md bg-red-600 sm:px-3 px-2 sm:py-1.5 py-1 sm:text-xs text-[8px] font-semibold text-white hover:bg-red-700'>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
             </div>
         </RotatingBackground>
     </header>

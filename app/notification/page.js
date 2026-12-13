@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
 import RotatingBackground from '../componets/RotatingBackground';
 import { BellIcon } from '@heroicons/react/24/solid';
