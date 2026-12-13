@@ -727,7 +727,7 @@ export default function AdminDashboard() {
                         message="You Do Not Have Administrator Permissions."
                         onOk={() => {
                             setAlertMessage(false);
-                            router.push('/');
+                            router.push('/admin-login');
                         }}
                     />
                 )}
@@ -886,12 +886,12 @@ export default function AdminDashboard() {
                                             }`}>
                                             </img>
                                         
-                                        <span className={`absolute top-1 left-0.5 sm:top-2 sm:left-2 rounded-full px-1.5 sm:px-2.5 py-0.5 text-[8px] sm: text-xs text-center items-center justify-center font-bold ${
+                                        <span className={`absolute top-1 left-0.5 sm:top-2 sm:left-2 rounded-full px-1.5 sm:px-2.5 py-0.5 text-[8px] sm:text-xs text-center items-center justify-center font-bold ${
                                             bg.is_active
                                                 ? "bg-emerald-500 text-white"
                                                 : "bg-gray-500 text-white"
                                         }`}>
-                                            {bg.is_active ? "Active" : "Hidden"}
+                                            {bg.is_active ? "Enabled" : "Disabled"}
                                         </span>
                                     </div>
 
