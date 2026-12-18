@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useRouter } from 'next/navigation';
 import { DocumentCheckIcon, CalendarDateRangeIcon, DocumentTextIcon, TagIcon, ChatBubbleLeftRightIcon, PaperAirplaneIcon, ArrowDownTrayIcon, MagnifyingGlassIcon, FunnelIcon, UserIcon, CheckBadgeIcon } from '@heroicons/react/24/solid';
-import { DocumentIcon } from '@heroicons/react/24/outline';
 import YesOrNo from './componets/YesOrNo';
 import SuccessAlert from './componets/SuccesAlert';
 import ErrorAlert from './componets/errorAlert';
@@ -22,10 +21,63 @@ export default function Home() {
   const [SubmitAlert, setSubmitAlert] = useState(false);
   const [signOutAlert, setSignOutAlert] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [newComment, setNewComment] = useState('');
+  const [comments, setComments] = useState([]);
+
+  const fetchComments = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('comments')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setComments(data);
+      }
+    } catch (error) {
+      console.error('Error fetching comments:', error.message || JSON.stringify(error));
+    }
+  };
 
   useEffect(() => {
     checkUserAndFetch();
   }, []);
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+
+    const { error } = await supabase
+      .from('comments')
+      .insert([
+        {
+          content: newComment.trim()
+        }
+      ]);
+
+    if (!error) {
+      setNewComment('');
+      await fetchComments();
+    }
+  };
+
+    useEffect(() => {
+      fetchComments();
+
+      const channel = supabase
+        .channel('public:comments-feed')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'comments' },
+          () => {
+            fetchComments();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }, []);
 
   const checkUserAndFetch = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -207,25 +259,46 @@ const handleSubmitComment = async () => {
             ))}
           </div>
         )}
-        <div className="bg-yellow-700/35 sm:p-2 p-1 w-full items-center justify-center text-center rounded-xl shadow-sm border relative border-gray-100 mb-8">
-          <label className="text-sm block font-semibold text-gray-700 mb-2">
-            <ChatBubbleLeftRightIcon className="w-5 h-5 animate-pulse inline-block mr-1"></ChatBubbleLeftRightIcon>
-          Comment
-          </label>
-            <input
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Request anything, or share a review about us."
-              className="w-full pr-11 p-2 border-2 min-w-0 border-gray-300 resize-none rounded-full text-xs sm:text-sm text-gray-900 bg-white/50 focus:ring-2 focus:ring-blue-500 outline-none"
-            ></input>
-          <button
-          type="button"
-          onClick={handleSubmitComment}
-          disabled={!comment.trim()}
-          className="sm:top-[49.5px] min-w-0 top-10.5 rounded-full p-1 bg-blue-400  disabled:bg-gray-400/30 sm:right-2.5 right-1.5 absolute -translate-y-1/2 inline-flex items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm mt-2">
-            <PaperAirplaneIcon className='sm:w-7 sm:h-7.5 w-6 h-6'></PaperAirplaneIcon>
-          </button>
+        <section className='w-full max-w-2xl mx-auto mt-6 sm:mt-8 mb-6 sm:mb-8 bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100'>
+           <div className='text-center mb-4'>
+             <span className='text-center inline-flex justify-center items-center font-extrabold sm:text-xl text-sm text-purple-800'>Comments</span>
+             <p className='text-center text-gray-600 sm:text-sm text-xs'>These are the comments from other users. Share your thoughts below.</p>
+           </div>
+
+           <div className='space-y-2.5 max-h-80 overflow-y-auto pr-1'>
+          {comments.length === 0 ? (
+            <div className="text-center py-12 rounded-xl border border-dashed border-gray-500 text-gray-500 ml-4 mb-4 mr-4 lx-auto space-y-4">
+              No Comments Yet.
+            </div>
+          ) : (
+            comments.map((comment) => (
+              <div key={comment.id} className="bg-gray-100/50 p-3 rounded-lg shadow-sm border border-gray-200 mb-2">
+                <div className='flex items-center justify-between text-xs text-gray-500 mb-1'>
+                  <span className='font-semibold text-green-500 shrink-0 whitespace-nowrap truncate'>{comment.user_name || comment.user_email || 'Student'}</span>
+                  <span className='text-[10px] text-red-400 sm:text-xs shrink-0'>{new Date(comment.created_at).toLocaleString()}</span>
+                </div>
+                <p className='text-sm text-gray-800'>{comment.content}</p>
+              </div>
+            ))
+          )}
         </div>
+
+        <form onSubmit={handleSubmitComment} className="mt-4 flex items-center gap-2 rounded-full bg-white/95 border border-gray-300 pl-4 pr-4 py-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500">
+            <input
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Request anything, or share a review about us."
+              className="min-w-0 flex-1 border-none bg-transparent p-0 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm"
+            />
+          <button
+          type="submit"
+          onClick={handleSubmitComment}
+          disabled={!newComment.trim()}
+          className=" mr-3 flex min-w-0 rounded-full p-1 bg-blue-400  disabled:bg-gray-300/30 -translate-y-1/2 items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm mt-2 shrink-0">
+            <PaperAirplaneIcon className='sm:w-9 sm:h-9 w-9 h-9'></PaperAirplaneIcon>
+          </button>
+        </form>
+        </section>
 
         {signOutConfirm && (
           <YesOrNo

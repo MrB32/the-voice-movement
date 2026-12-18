@@ -13,7 +13,6 @@ import AdminMenu from '../componets/AdminMenu';
 export default function AdminDashboard() {
 
     const [loading, setLoading] = useState(true);
-    const [session, setSession] = useState(null);
     const [uploading, setUploading] = useState(false);
     const [title, setTitle] = useState('');
     const [subject, setSubject] = useState('');
@@ -176,6 +175,19 @@ export default function AdminDashboard() {
 }
 
     useEffect(() => {
+        const fetchComments = async () => {
+            const { data } = await supabase
+            .from('comments')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+            if (data) setCommentsLists(data);
+        };
+
+        fetchComments();
+    }, []);
+
+    useEffect(() => {
         const checkAdminSession = async () => {
             try{
                 const sessionRes = await supabase.auth.getSession();
@@ -207,19 +219,6 @@ export default function AdminDashboard() {
 
         checkAdminSession();
     }, [router]);
-
-    useEffect(() => {
-        const fetchComments = async () => {
-            const { data } = await supabase
-            .from('comments')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-            if (data) setCommentsLists(data);
-        };
-
-        fetchComments();
-    }, []);
 
          const fetchPapers = async () => {
             setLoadingPapers(true);
@@ -649,24 +648,24 @@ export default function AdminDashboard() {
                             <p className="sm:text-sm text-xs text-gray-500">No Comments Available.</p>
                         ) : (
                             <div className="space-y-3 bg-red-50 p-3 sm:p-4 min-w-0 drop-shadow-2xl shadow-sm border-none rounded-md">
-                                {commentsList.map((item) => (
-                                    <div key={item.id}
+                                {commentsList.map((comment) => (
+                                    <div key={comment.id}
                                     className="flex flex-col sm:flex-row items-start sm:items-center gap-2 justify-between p-3 sm:p-4 border border-gray-200 rounded-lg min-w-0 hover:bg-white">
                                         <div className="w-full min-w-0 flex-1 flex flex-col">
-                                            <h3 className="font-semibold text-sm sm:text-base wrap-break-word text-gray-900">{item.name}</h3>
+                                            <h3 className="font-semibold text-sm sm:text-base wrap-break-word text-gray-900">{comment.name}</h3>
                                             <p className="text-xs mb-1 break-all sm:wrap-break-word text-gray-500"><strong>
                                                 <UserIcon className="w-4 h-4 shrink-0 inline-block mr-1 mb-1.5"></UserIcon>
                                                 From: 
-                                                </strong> {item.user_email}</p>
-                                            <p className="flex-col sm:text-sm text-xs border-2 border-blue-100 rounded-lg shadow-md p-3 bg-gray-50 wrap-break-word overflow-x-auto whitespace-pre-wrap mr-2 text-blue-700 mt-1">"{item.content}"</p>
+                                                </strong> {comment.user_email}</p>
+                                            <p className="flex-col sm:text-sm text-xs border-2 border-blue-100 rounded-lg shadow-md p-3 bg-gray-50 wrap-break-word overflow-x-auto whitespace-pre-wrap mr-2 text-blue-700 mt-1">"{comment.content}"</p>
                                             <p className="text-xs mt-2 text-gray-500"><strong>
                                                 <CalendarDaysIcon className="w-4 h-4 inline-block mr-1 mb-1.5"></CalendarDaysIcon>
                                                 Posted: 
-                                                </strong> {new Date(item.created_at).toLocaleString()}</p>
+                                                </strong> {new Date(comment.created_at).toLocaleString()}</p>
                                         </div>
 
                                         <div className="flex justify-end w-full sm:w-auto sm:pt-0 shrink-0 pt-1">
-                                            <button type="button" onClick={() => setCommentToDelete(item.id)}
+                                            <button type="button" onClick={() => setCommentToDelete(comment.id)}
                                             className="bg-red-100 hover:bg-red-200 text-red-700 text-xs items-center whitespace-nowrap flex font-bold px-3 py-1.5 rounded transition">
                                                 <TrashIcon className="w-4 h-4 inline-block mr-1"></TrashIcon>
                                                 Delete
@@ -860,7 +859,7 @@ export default function AdminDashboard() {
                     </div>
                 )}
 
-                <section className='rounded-xl border border-gray-200 bg-white/50 p-2 shadow-xs sm:p-6'>
+                <section className='rounded-xl border border-gray-200 bg-white/50 p-2 mt-2 shadow-xs sm:p-6'>
                     <div className='flex flex-wrap items-center justify-between gap-1 sm:gap-2'>
                         <div>
                             <h2 className='text-lg font-bold text-gray-900 text-center justify-center items-center'>Website Background Gallery</h2>
