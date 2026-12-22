@@ -17,12 +17,12 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [comment, setComment] = useState('');
+  const [comments, setComments] = useState([]);
   const [signOutConfirm, setSignOutConfirm] = useState(false);
+  const [submittingComment, setSubmittingComment] = useState('');
   const [SubmitAlert, setSubmitAlert] = useState(false);
   const [signOutAlert, setSignOutAlert] = useState(false);
   const [submitError, setSubmitError] = useState(false);
-  const [newComment, setNewComment] = useState('');
-  const [comments, setComments] = useState([]);
 
   const fetchComments = async () => {
     try {
@@ -42,23 +42,6 @@ export default function Home() {
   useEffect(() => {
     checkUserAndFetch();
   }, []);
-
-  const handleAddComment = async () => {
-    if (!newComment.trim()) return;
-
-    const { error } = await supabase
-      .from('comments')
-      .insert([
-        {
-          content: newComment.trim()
-        }
-      ]);
-
-    if (!error) {
-      setNewComment('');
-      await fetchComments();
-    }
-  };
 
     useEffect(() => {
       fetchComments();
@@ -101,38 +84,51 @@ export default function Home() {
   useEffect(() => {
 
   const handleBeforeUnload = (e) => {
-    if (comment.trim().length > 0) {
+    if (submittingComment || !comment.trim()) return;
       e.preventDefault();
       e.returnValue = '';
-    }
   };
 
   window.addEventListener('beforeunload', handleBeforeUnload);
+}, [comment, submittingComment]);
 
-  return () => {
-    window.removeEventListener('beforeunload', handleBeforeUnload);
-  };
-}, [comment]);
+const handleSubmitComment = async (e) => {
+  e.preventDefault();
+  const trimmed = comment.trim();
+  if (!trimmed || submittingComment) return;
 
-const handleSubmitComment = async () => {
-  if (!comment.trim()) return;
+  setSubmittingComment(true);
+  setSubmitError('');
 
   try{
   const { data: { session } } = await supabase.auth.getSession();
 
-  const { error } = await supabase.from('comments').insert({
+  const { data, error } = await supabase.from('comments').insert({
     user_id: session?.user?.id,
     user_email: session?.user?.email,
-    content: comment,
-  });
+    user_name: session?.user?.user_metadata?.username || session?.user?.user_metadata?.full_name || null,
+    content: trimmed,
+  })
+  .select()
+  .single();
 
   if (error) throw error;
 
     
     setComment('');
+    if (data) {
+      setComments((prev) => {
+        const safePrev = Array.isArray(prev) ? prev : [];
+        if (safePrev.some((row) => row.id === data.id)) return safePrev;
+        return [data, ...safePrev];
+      });
+    }
     setSubmitAlert(true);
   } catch (err) {
-    setSubmitError(true);
+    console.error('Error submitting comment:', err);
+    setSubmitError(err?.message || String(err));
+  } finally {
+    setSubmittingComment(false);
   }
 };
 
@@ -262,7 +258,7 @@ const handleSubmitComment = async () => {
         <section className='w-full max-w-2xl mx-auto mt-6 sm:mt-8 mb-6 sm:mb-8 bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100'>
            <div className='text-center mb-4'>
              <span className='text-center inline-flex justify-center items-center font-extrabold sm:text-xl text-sm text-purple-800'>Comments</span>
-             <p className='text-center text-gray-600 sm:text-sm text-xs'>These are the comments from other users. Share your thoughts below.</p>
+             <p className='text-center text-gray-600 sm:text-sm text-xs'>These are comments from other users. Share your thoughts below.</p>
            </div>
 
            <div className='space-y-2.5 max-h-80 overflow-y-auto pr-1'>
@@ -271,7 +267,7 @@ const handleSubmitComment = async () => {
               No Comments Yet.
             </div>
           ) : (
-            comments.map((comment) => (
+            (Array.isArray(comments) ? comments : []).map((comment) => (
               <div key={comment.id} className="bg-gray-100/50 p-3 rounded-lg shadow-sm border border-gray-200 mb-2">
                 <div className='flex items-center justify-between text-xs text-gray-500 mb-1'>
                   <span className='font-semibold text-green-500 shrink-0 whitespace-nowrap truncate'>{comment.user_name || comment.user_email || 'Student'}</span>
@@ -283,19 +279,19 @@ const handleSubmitComment = async () => {
           )}
         </div>
 
-        <form onSubmit={handleSubmitComment} className="mt-4 flex items-center gap-2 rounded-full bg-white/95 border border-gray-300 pl-4 pr-4 py-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500">
+        <form onSubmit={handleSubmitComment} className="flex h-11 w-full items-center gap-2 rounded-full bg-white/95 border-2 border-gray-300 pl-4 pr-4 py-1.5 mt-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500">
             <input
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
+              type="text"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
               placeholder="Request anything, or share a review about us."
-              className="min-w-0 flex-1 border-none bg-transparent p-0 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm"
+              className="min-w-0 flex-1 border-0 bg-transparent p-0 leading-none text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm"
             />
           <button
           type="submit"
-          onClick={handleSubmitComment}
-          disabled={!newComment.trim()}
-          className=" mr-3 flex min-w-0 rounded-full p-1 bg-blue-400  disabled:bg-gray-300/30 -translate-y-1/2 items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm mt-2 shrink-0">
-            <PaperAirplaneIcon className='sm:w-9 sm:h-9 w-9 h-9'></PaperAirplaneIcon>
+          disabled={!comment.trim() || submittingComment}
+          className="flex h-9 w-9 rounded-full p-1 bg-blue-400  disabled:bg-gray-300/30 items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm shrink-0">
+            <PaperAirplaneIcon className='sm:w-6 sm:h-6 w-4 h-4'></PaperAirplaneIcon>
           </button>
         </form>
         </section>
@@ -336,7 +332,7 @@ const handleSubmitComment = async () => {
         {submitError && (
           <ErrorAlert
           title="Oops!"
-          message={'Failed to submit feedback: ' + err}></ErrorAlert>
+          message={'Failed to submit feedback: ' + submitError}></ErrorAlert>
         )}
       </div>
     </RotatingBackground>

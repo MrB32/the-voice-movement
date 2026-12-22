@@ -82,7 +82,7 @@ export default function AdminMenu({ fileCount = 0, feedbackCount = 0, onUploadFi
                     <button type='button' role='menuitem' onClick={() => handleAction(onManageFeedbacks)}
                     className='w-full px-3.5 py-2 text-left sm:text-sm text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 transition cursor-pointer'>
                         <ChatBubbleLeftRightIcon className='w-5 h-5 inline-block'></ChatBubbleLeftRightIcon>
-                        Student Feedback <span className='px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200 text-slate-700'>{feedbackCount}</span>
+                        Student Feedback <span className='px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200 text-slate-700'>{feedbackCount > 15 ? '15+' : feedbackCount}</span>
                         </button> 
 
                         <Link href="/admin/post-activities" role='menuitem' onClick={() => setOpen(false)}

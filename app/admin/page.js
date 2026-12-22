@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useRouter } from 'next/navigation';
-import { FolderIcon, DocumentPlusIcon,DocumentArrowUpIcon, CalendarDaysIcon, FolderPlusIcon, CodeBracketIcon, ChatBubbleLeftRightIcon, TrashIcon, UserIcon, TagIcon, DocumentTextIcon, MegaphoneIcon } from '@heroicons/react/24/solid';
+import { FolderIcon, DocumentPlusIcon,DocumentArrowUpIcon, CalendarDaysIcon, XMarkIcon, CodeBracketIcon, ChatBubbleLeftRightIcon, TrashIcon, UserIcon, TagIcon, DocumentTextIcon, MegaphoneIcon } from '@heroicons/react/24/solid';
 import YesOrNo from '../componets/YesOrNo';
 import Alert from '../componets/alert';
 import SuccessAlert from '../componets/SuccesAlert';
@@ -153,26 +153,35 @@ export default function AdminDashboard() {
 
             setBackgrounds((prev) => prev.filter((item) => item.id !== bg.id));
 
-    const fetchComments = async () => {
-        setLoadingComments(true);
-        const { data, error } = await supabase
-        .from('comments')
-        .select('*')
-        .order('created_at', { ascending: false});
+}
+        const fetchComments = async () => {
+            setLoadingComments(true);
+            try{
+                const { data, error } = await supabase
+                .from('comments')
+                .select('*')
+                .order('created_at', { ascending: false });
 
-        if (!error && data) {
-            setComment(data);
-        }
-        setLoadingComments(false);
-    };
+                if (error) {
+                    console.error("Feedback fetch error: ", error.message);
+                    setCommentsLists([]);
+                    return;
+                }
 
-    useEffect(() => {
+                setCommentsLists(data || []);
+            } catch (err) {
+                console.error("Unexpected error:", err);
+            } finally {
+                setLoadingComments(false);
+            }
+
+        };
+
+        useEffect(() => {
         if (activeTab === 'feedback') {
             fetchComments();
         }
     }, [activeTab]);
-
-}
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -180,12 +189,19 @@ export default function AdminDashboard() {
             .from('comments')
             .select('*')
             .order('created_at', { ascending: false });
-
             if (data) setCommentsLists(data);
         };
 
         fetchComments();
     }, []);
+
+
+    useEffect(() => {
+        if (activeTab === 'feedback') {
+            fetchComments;
+        }
+    }, [activeTab]);
+
 
     useEffect(() => {
         const checkAdminSession = async () => {
@@ -469,10 +485,18 @@ export default function AdminDashboard() {
 
                 {activeTab === 'materials' && (
                     <div className="bg-red-100 p-4 sm:p-8 min-w-0 rounded-xl drop-shadow-2xl shadow-md border border-gray-100">
-                        <h2 className="flex items-center justify-center text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6">
-                            <DocumentPlusIcon className="w-6 h-6 sm:w-7 sm:h-7 animate-ping inline-block mr-2 sm:mr-4 shrink-0" style={{animationDuration: '2s'}}></DocumentPlusIcon>
-                            Upload A New File
-                        </h2>
+                        <div className='flex relative items-center justify-between mb-6'>
+                            <div className='w-9 shrink-0' aria-hidden="true"></div>
+                            <h2 className="flex justify-center text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6">
+                                <DocumentPlusIcon className="w-6 h-6 sm:w-7 sm:h-7 animate-ping inline-block mr-2 sm:mr-4 shrink-0" style={{animationDuration: '2s'}}></DocumentPlusIcon>
+                                Upload A New File
+                            </h2>
+
+                            <button type="button" onClick={() => setActiveTab(null)} aria-label="Close Student Feedbacks"
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <XMarkIcon className="sm:w-6 sm:h-6 w-5 h-5"></XMarkIcon>
+                            </button>
+                        </div>
 
                         <span className="animate-pulse">
                             {message && <div className="bg-green-100 text-green-700 p-3 rounded-md text-xs sm:text-sm mb-4 font-medium">{message}</div>}
@@ -567,10 +591,18 @@ export default function AdminDashboard() {
 
                 {activeTab === 'papers' && (
                     <div className="sm:mt-10 mt-6 bg-red-100 p-4 sm:p-8 w-full max-w-full min-w-0 rounded-xl drop-shadow-2xl shadow-md border-none">
-                        <h2 className="text-lg sm:text-xl justify-center flex font-bold text-gray-800 mb-4">
-                            <TrashIcon className="sm:w-6 sm:h-6 w-5 h-5 sm:mr-2 mr-1.5 animate-ping" style={{animationDuration: '2s'}}></TrashIcon>
-                            Delete Uploaded Documents
-                        </h2>
+                        <div className='flex relative items-center justify-between mb-6'>
+                            <div className='w-9 shrink-0' aria-hidden="true"></div>
+                                <h2 className="text-lg sm:text-xl justify-center flex font-bold text-gray-800 mb-4">
+                                    <TrashIcon className="sm:w-6 sm:h-6 w-5 h-5 sm:mr-2 mr-1.5 animate-ping" style={{animationDuration: '2s'}}></TrashIcon>
+                                    Delete Uploaded Documents
+                                </h2>
+
+                            <button type="button" onClick={() => setActiveTab(null)} aria-label="Close Student Feedbacks"
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <XMarkIcon className="sm:w-6 sm:h-6 w-5 h-5"></XMarkIcon>
+                            </button>
+                        </div>
 
                         {loadingPaper ? (
                             <div className="text-xs sm:text-sm py-4 text-gray-500 flex justify-center items-center">Loading Documents
@@ -622,10 +654,18 @@ export default function AdminDashboard() {
 
                 {activeTab === 'feedback' && (
                     <div className="sm:mt-10 mt-6 w-full max-w-full min-w-0 bg-red-100 p-4 sm:p-8 rounded-xl drop-shadow-2xl shadow-md border-none">
-                        <h2 className="sm:text-xl text-lg flex items-center justify-center font-bold text-gray-800 mb-4">
-                            <ChatBubbleLeftRightIcon className="sm:w-6 sm:h-6 w-5 h-5 animate-pulse inline-block mr-2"></ChatBubbleLeftRightIcon>
-                            Student Feedbacks
-                        </h2>
+                        <div className='flex relative items-center justify-between mb-6'>
+                            <div className='w-9 shrink-0' aria-hidden="true"></div>
+                            <h2 className="sm:text-xl text-lg flex items-center justify-center font-bold text-gray-800 mb-4">
+                                <ChatBubbleLeftRightIcon className="sm:w-6 sm:h-6 w-5 h-5 animate-pulse inline-block mr-2"></ChatBubbleLeftRightIcon>
+                                Student Feedbacks
+                            </h2>
+
+                            <button type="button" onClick={() => setActiveTab(null)} aria-label="Close Student Feedbacks"
+                                className="text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <XMarkIcon className="sm:w-6 sm:h-6 w-5 h-5"></XMarkIcon>
+                            </button>
+                        </div>
 
                         {loadingComments ? (
                             <div className="text-xs sm:text-base text-gray-500 flex justify-center items-center py-4">Loading Comments
