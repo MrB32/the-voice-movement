@@ -263,7 +263,7 @@ const handleSubmitComment = async (e) => {
 
            <div className='space-y-2.5 max-h-80 overflow-y-auto pr-1'>
           {comments.length === 0 ? (
-            <div className="text-center py-12 rounded-xl border border-dashed border-gray-500 text-gray-500 ml-4 mb-4 mr-4 lx-auto space-y-4">
+            <div className="text-center sm:text-sm text-xs py-12 rounded-xl border border-dashed border-gray-500 text-gray-500 ml-4 mb-4 mr-4 lx-auto space-y-4">
               No Comments Yet.
             </div>
           ) : (
@@ -279,18 +279,18 @@ const handleSubmitComment = async (e) => {
           )}
         </div>
 
-        <form onSubmit={handleSubmitComment} className="flex h-11 w-full items-center gap-2 rounded-full bg-white/95 border-2 border-gray-300 pl-4 pr-4 py-1.5 mt-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500">
+        <form onSubmit={handleSubmitComment} className="flex h-11 w-full items-center gap-2 rounded-full bg-white/95 border-2 border-gray-300 pl-4 pr-0.5 py-1.5 mt-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-500">
             <input
               type="text"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Request anything, or share a review about us."
-              className="min-w-0 flex-1 border-0 bg-transparent p-0 leading-none text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 leading-none text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-sm"
             />
           <button
           type="submit"
           disabled={!comment.trim() || submittingComment}
-          className="flex h-9 w-9 rounded-full p-1 bg-blue-400  disabled:bg-gray-300/30 items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm shrink-0">
+          className="flex h-9 w-11 rounded-full p-1 bg-blue-400  disabled:bg-gray-300/30 items-center justify-center active:scale-95 hover:bg-blue-700 disabled:text-gray-300 text-white font-semibold text-xs disabled:pointer-events-none sm:text-sm transition shadow-sm shrink-0">
             <PaperAirplaneIcon className='sm:w-6 sm:h-6 w-4 h-4'></PaperAirplaneIcon>
           </button>
         </form>
