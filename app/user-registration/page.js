@@ -28,6 +28,7 @@ export default function StudentAuth() {
 
     if (password !== confirmPassword) {
         setMessage(true);
+        return;
     } else if (errorMsg) {
         setErrorMsg(true);
     }

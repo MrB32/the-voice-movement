@@ -54,24 +54,24 @@ export default function AdminMenu({ fileCount = 0, feedbackCount = 0, onUploadFi
                 <div role='menu'
                 className='absolute left-0 right-0 mt-2 w-70 items-left z-30 rounded-2xl bg-white/95 dark:bg-zinc-900/70 backdrop-blur-md border border-zinc-200/30 dark:border-zinc-800/50 shadow-lg py-1.5'>
                     <div className='px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400'>
-                        Quick Actions
+                        Quick Action
                     </div>
 
                     <button type='button' role='menuitem' onClick={() => handleAction(onOpenBroadcastModal)}
                     className='w-full px-3.5 py-2 text-left sm:text-sm text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 transition cursor-pointer'>
                         <MegaphoneIcon className='w-5 h-5 inline-block'></MegaphoneIcon>
                         Send A Notification
-                        </button> 
+                    </button>  
+
+                    <div className='px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400'>
+                        Manage Portal
+                    </div>
 
                     <button type='button' role='menuitem' onClick={() => handleAction(onUploadFile)}
                     className='w-full px-3.5 py-2 text-left sm:text-sm text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 transition cursor-pointer'>
                         <ArrowUpTrayIcon className='w-5 h-5 inline-block'></ArrowUpTrayIcon>
                         Upload A New Material
-                        </button> 
-
-                        <div className='px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400'>
-                            Manage Portal
-                        </div>
+                    </button>
 
                     <button type='button' role='menuitem' onClick={() => handleAction(onManageFiles)}
                     className='w-full px-3.5 py-2 text-left sm:text-sm text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 transition cursor-pointer'>
